@@ -14,6 +14,7 @@ import PlayLeaveModal from './ArmyPlay/PlayLeaveModal.vue';
 import BtnTogglePlusMinus from './ArmyPlay/BtnTogglePlusMinus.vue';
 import BtnToggleCritReference from './ArmyPlay/BtnToggleCritReference.vue';
 import PlayRulesReference from './ArmyPlay/PlayRulesReference.vue';
+import PlaySecondaryAgendas from './ArmyPlay/PlaySecondaryAgendas.vue';
 import { type BootstrapBreakpoint, useBootstrapBreakpoints } from '../composables/bootstrap-helpers';
 import { clamp } from '../data/data-helpers';
 
@@ -135,6 +136,8 @@ provide('play', true);
         </div>
 
         <h4 class="px-3">{{ armyStore.name || 'Unnamed Army List' }}</h4>
+
+        <PlaySecondaryAgendas />
 
         <div
           v-for="team in hevCardsByTeam"

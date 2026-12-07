@@ -11,17 +11,63 @@ import type { UnitAttachmentVehicleInfo } from '../data/support-assets/_support-
 import type { SUPPORT_ASSET_WEAPON } from '../data/support-asset-weapons';
 import { WEAPON_TRAIT } from '../data/weapon-traits';
 import { findById } from './helpers/collection-helper';
+import type { SECONDARY_AGENDA } from '../data/secondary-agendas';
+import { useSecondaryAgendaStore } from './secondary-agenda-store';
 
 export const usePlayStore = defineScopeableStore('play-store', ({ scope }: { scope: string }) => {
         const mechStore = useMechStore(scope);
         const unitStore = useSupportAssetUnitsStore(scope);
         const supportAssetWeaponsStore = useSupportAssetWeaponsStore(scope);
         const factionStore = useFactionStore(scope);
+        const secondaryAgendaStore = useSecondaryAgendaStore(scope);
 
         const enableBtnPlusMinus = ref(true);
         const showCritReference = ref(true);
         const columnCount = ref<number | null>(null);
         const showRulesReference = ref(false);
+
+        // secondary agendas chosen at game start
+        const selectedSecondaryAgendas = ref<SECONDARY_AGENDA[]>([]);
+        const showAllSecondaryAgendas = ref(true);
+
+        const availableSecondaryAgendas = computed(() => {
+            const seen = new Set<SECONDARY_AGENDA>();
+            return [
+                ...secondaryAgendaStore.secondary_agendas,
+                ...secondaryAgendaStore.universal_secondary_agendas,
+            ].filter(item => {
+                if (seen.has(item.id)) return false;
+                seen.add(item.id);
+                return true;
+            });
+        });
+
+        // selections that apply to the current army list and game size.
+        // the stored selection is not pruned, so temporarily editing the army list doesn't lose choices
+        const activeSecondaryAgendas = computed(() => {
+            const availableIds = availableSecondaryAgendas.value.map(item => item.id);
+            return selectedSecondaryAgendas.value
+                .filter(id => availableIds.includes(id))
+                .slice(0, secondaryAgendaStore.max_secondary_agendas);
+        });
+
+        function isSecondaryAgendaSelected(agendaId: SECONDARY_AGENDA) {
+            return activeSecondaryAgendas.value.includes(agendaId);
+        }
+
+        function canSelectSecondaryAgenda(agendaId: SECONDARY_AGENDA) {
+            return isSecondaryAgendaSelected(agendaId)
+                || activeSecondaryAgendas.value.length < secondaryAgendaStore.max_secondary_agendas;
+        }
+
+        function toggleSecondaryAgenda(agendaId: SECONDARY_AGENDA) {
+            if (isSecondaryAgendaSelected(agendaId)) {
+                selectedSecondaryAgendas.value = selectedSecondaryAgendas.value.filter(id => id !== agendaId);
+            } else if (canSelectSecondaryAgenda(agendaId)) {
+                // drop inactive leftovers so they can't crowd out new picks if they become available again
+                selectedSecondaryAgendas.value = [...activeSecondaryAgendas.value, agendaId];
+            }
+        }
 
         // cosmetic only: hides the mine drone card content in play mode
         const mineDroneCardHidden = ref(false);
@@ -348,7 +394,8 @@ export const usePlayStore = defineScopeableStore('play-store', ({ scope }: { sco
                 || garrisonHasWeaponUses()
                 || garrisonHasStructureDamage()
                 || garrisonHasArmorDamage()
-                || supportAssetHasWeaponUses();
+                || supportAssetHasWeaponUses()
+                || activeSecondaryAgendas.value.length > 0;
         });
 
 
@@ -395,6 +442,8 @@ export const usePlayStore = defineScopeableStore('play-store', ({ scope }: { sco
             clearObject(hevDestroyed);
             mineDroneCardHidden.value = false;
             clearObject(supportAssetWeaponHidden);
+            selectedSecondaryAgendas.value = [];
+            showAllSecondaryAgendas.value = true;
         }
 
         return {
@@ -424,6 +473,14 @@ export const usePlayStore = defineScopeableStore('play-store', ({ scope }: { sco
             showCritReference,
             columnCount,
             showRulesReference,
+
+            selectedSecondaryAgendas,
+            showAllSecondaryAgendas,
+            availableSecondaryAgendas,
+            activeSecondaryAgendas,
+            isSecondaryAgendaSelected,
+            canSelectSecondaryAgenda,
+            toggleSecondaryAgenda,
 
             isHevDestroyed,
             setHevDestroyed,

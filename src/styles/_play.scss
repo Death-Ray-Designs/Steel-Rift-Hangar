@@ -67,6 +67,45 @@
     margin: 0;
   }
 
+  .play-agenda-list {
+    display: grid;
+    grid-template-columns: repeat(var(--play-columns), minmax(0, 1fr));
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+  }
+
+  .secondary-agenda-edit-mode {
+    .play-agenda {
+      --secondary-agenda-bg: var(--play-bg);
+      --secondary-agenda-border-color: var(--play-card-border-color);
+
+      &.selected {
+        --secondary-agenda-border-color: var(--play-slot-border-color);
+        --secondary-agenda-bg: var(--play-slot-bg);
+      }
+    }
+  }
+
+  .play-agenda {
+    --secondary-agenda-bg: transparent;
+    --secondary-agenda-border-color: transparent;
+    padding: 0.5rem;
+    font-family: $font-outfit;
+    line-height: 1.4;
+    background: var(--secondary-agenda-bg);
+    border: 1px solid var(--secondary-agenda-border-color);
+    border-radius: 0.25rem;
+
+    .play-agenda-description {
+      margin: 0.25rem 0;
+    }
+
+    // selection limit reached: dim the agenda text, the disabled button shows its own state
+    &.unavailable .play-agenda-body {
+      opacity: 0.5;
+    }
+  }
+
   .section-container {
     background: var(--play-bg);
     padding: 1rem 1rem 1rem;
@@ -252,6 +291,10 @@
     .play-header {
       padding-left: 1rem;
       padding-right: 1rem;
+    }
+
+    .play-agenda-list {
+      padding: 0.5rem;
     }
 
     .output-container {
